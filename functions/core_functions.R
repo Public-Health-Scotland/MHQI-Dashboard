@@ -228,7 +228,6 @@ create_trend_plot <- function(data,
   
   plotly::plot_ly(
     data = data,
-    
     x = data[[x_column]],
     y = data[[y_column]],
     color = data[[group_column]],
@@ -292,8 +291,10 @@ create_trend_plot <- function(data,
 create_bar_plot <- function(data,
                             x_column,
                             y_column,
+                            orientation,
                             x_axis_title,
                             y_axis_title,
+                            group_column = NULL,
                             tooltip_columns = NULL,
                             tooltip_suffix = "") {
   
@@ -302,36 +303,59 @@ create_bar_plot <- function(data,
   x_values <- data[[x_column]]
   y_values <- data[[y_column]]
   
-  hover_text <- create_tooltips(data, tooltip_columns, tooltip_suffix)
+  # Create tooltip text
+  # Use custom tooltip if supplied, otherwise use existing function
+  hover_text <- if (is.null(tooltip_columns) && "tooltip" %in% names(data)) {
+    data$tooltip
+  } else {
+    create_tooltips(data, tooltip_columns, tooltip_suffix)
+  }
   
-  # Colour scheme
-  bar_colours <- ifelse(
-    y_values == "NHS Scotland",
-    plot_colours[[1]],  # purple
-    plot_colours[[3]]   # blue
-  )
+  if (is.null(group_column)) {
+    
+    # Colour scheme for single bar charts
+    bar_colours <- ifelse(
+      y_values == "NHS Scotland",
+      plot_colours[[1]],  # Purple
+      plot_colours[[3]]   # Blue
+    )
+    
+    p <- plotly::plot_ly(
+      data = data,
+      x = x_values,
+      y = y_values,
+      type = "bar",
+      orientation = orientation,
+      text = hover_text,
+      hoverinfo = "text",
+      textposition = "none",
+      marker = list(
+        color = bar_colours
+      ),
+      height = plot_height
+    )
+    
+  } else {
+    
+    # Grouped bar charts: blue and light blue
+    p <- plotly::plot_ly(
+      data = data,
+      x = x_values,
+      y = y_values,
+      color = ~data[[group_column]],
+      colors = c("#3393DD", "#B3D7F2"),
+      type = "bar",
+      orientation = orientation,
+      text = hover_text,
+      hoverinfo = "text",
+      textposition = "none",
+      height = plot_height
+    )
+  }
   
-  plotly::plot_ly(
-    data = data,
-    
-    x = x_values,
-    y = y_values,
-    
-    type = "bar",
-    orientation = "h",
-    
-    text = hover_text,
-    hoverinfo = "text",
-    textposition = "none",
-    
-    marker = list(
-      color = bar_colours
-    ),
-    
-    height = plot_height
-  ) %>%
-    
+  p <- p %>%
     plotly::layout(
+      barmode = "group",
       
       xaxis = c(
         axis_style,
@@ -359,5 +383,6 @@ create_bar_plot <- function(data,
       displaylogo = FALSE,
       editable = FALSE
     )
+  
+  return(p)
 }
-

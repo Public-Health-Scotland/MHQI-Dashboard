@@ -130,15 +130,14 @@ output$EF1_plot2 <- renderPlotly({
     data = EF1_plot2_data(),
     x_column = "graph_value",
     y_column = "hb_name",
+    orientation = "h",
     x_axis_title = "Emergency psychiatric bed days per 100,000 population",
     y_axis_title = "",
-    
     tooltip_columns = c(
       "Quarter" = "year_months",
       "Health board" = "hb_name",
       "Emergency psychiatric bed days per 100,000 population" = "graph_value"
     ),
-    
     tooltip_suffix = c("", "", "comma")
   )
 })

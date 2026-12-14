@@ -36,7 +36,6 @@ output$S1_plot1_title <- renderUI({
 })
 
 ## Selecting appropriate data for graph 1 ----
-
 S1_plot1_Data <- reactive({
     S1_data %>%
         select(year,
@@ -51,7 +50,6 @@ S1_plot1_Data <- reactive({
 
 
 # Create the crude rate line chart ----
-
 ## Create Plotly graph ----
 output$S1_plot1 <- renderPlotly({
   create_trend_plot(
@@ -113,9 +111,7 @@ output$S1_1_table_download <- downloadHandler(
 
 
 ### [ S1 PLOT 2 - Number of total deaths vs number of deaths by probable suicide ] ----
-
 output$S1_plot2_areaType_output <- renderUI({
-  
   shinyWidgets::pickerInput(
     "S1_plot_areaType",
     label = "Select type of geography:",
@@ -161,88 +157,57 @@ S1_plot2_selectedData <- reactive({
 # Create the combined deaths and probable suicides bar chart ----
 ### Create plotly graph ----
 output$S1_plot2 <- renderPlotly({
-    plot_ly(data = S1_plot2_selectedData(),
-            x = ~year, y = ~all_deaths, 
-            name = str_wrap("All deaths", 26),
-            ## Tooltip text
-            text = paste0(
-                "Calendar year: ",
-                S1_plot2_selectedData()$year,
-                "<br>",
-                "Area of residence: ",
-                S1_plot2_selectedData()$area_name,
-                "<br>",
-                "All deaths: ",
-                prettyNum(S1_plot2_selectedData()$all_deaths, big.mark = ",")),
-            hoverinfo = "text",
-            ## Bar aesthetics
-            type = 'bar', 
-            marker = list(color = "#3393DD",
-                          size = 12),
-            textposition = "none", # remove small text on each bar
-            height = 600) %>% # Size of graph
-        
-        # Add the probable suicides trace
-        add_trace(y = ~probable_suicide_deaths, 
-                  name = str_wrap("Deaths by probable suicide", 26),
-                  marker = list(color = "#B3D7F2"),
-                  text = paste0(
-                      "Calendar year: ",
-                      S1_plot2_selectedData()$year,
-                      "<br>",
-                      "Area of residence: ",
-                      S1_plot2_selectedData()$area_name,
-                      "<br>",
-                      "Deaths by probable suicide: ",
-                      S1_plot2_selectedData()$probable_suicide_deaths,
-                      "<br>",
-                      "Percentage of all deaths: ",
-                      round(100*(S1_plot2_selectedData()$probable_suicide_deaths/S1_plot2_selectedData()$all_deaths), 1), "%")
-        ) %>% 
-        
-        layout(
-            barmode = 'group', # Set the type of bar chart
-            font = list(size = 13), # Set the font sizes.
-            yaxis = list(
-                # Wrap the y axis title in spaces so it doesn't cover the tick labels.
-                title = paste0(c(rep("&nbsp;", 20),
-                                 "Count of deaths", 
-                                 rep("&nbsp;", 20),
-                                 rep("\n&nbsp;", 3)),
-                               collapse = ""),
-                exponentformat = "none",
-                
-                showline = TRUE, 
-                ticks = "outside"
-            ),
-            
-            xaxis = list(title = paste0(c(rep("&nbsp;", 20),
-                                          "<br>",
-                                          "<br>",
-                                          "Calendar year", 
-                                          rep("&nbsp;", 20),
-                                          rep("\n&nbsp;", 3)),
-                                        collapse = ""),
-                         showline = TRUE, 
-                         ticks = "outside"),
-            # Legend parameters
-            # legend = list(orientation = "h",   # show entries horizontally
-            #               xanchor = "center",  # use center of legend as anchor
-            #               x = 0.5),             # put legend in center of x-axis
-            # Set the graph margins.
-            margin = list(l = 90, r = 90, b = 170, t = 90)) %>%
-        
-        # Remove any buttons we don't need from the modebar.
-        config(displayModeBar = TRUE,
-               modeBarButtonsToRemove = list('select2d', 'lasso2d', 
-                                             # 'zoomIn2d', 'zoomOut2d', 'autoScale2d', 
-                                             'toggleSpikelines', 
-                                             'hoverCompareCartesian', 
-                                             'hoverClosestCartesian'), 
-               displaylogo = F, editable = F)
+  data <- S1_plot2_selectedData() %>%
+    mutate(
+      percentage = round(
+        100 * probable_suicide_deaths / all_deaths, 1
+      )
+    ) %>%
+    tidyr::pivot_longer(
+      cols = c(all_deaths, probable_suicide_deaths),
+      names_to = "death_type",
+      values_to = "deaths"
+    ) %>%
+    mutate(
+      death_type = factor(
+        death_type,
+        levels = c("all_deaths", "probable_suicide_deaths"),
+        labels = c("All deaths", "Deaths by probable suicide")
+      )
+    )
+  # add tooltip options using function
+  data$tooltip <- paste0(
+    create_tooltips(
+      data,
+      tooltip_columns = c(
+        "Calendar year" = "year",
+        "Area of residence" = "area_name"
+      ),
+      tooltip_suffix = c("", "")
+    ),
     
+    "<br>", data$death_type, ": ",
+    scales::comma(data$deaths),
+    
+    # add percentage for probable suicides only
+    if_else(
+      data$death_type == "Deaths by probable suicide",
+      paste0(
+        "<br>Percentage of all deaths: ",
+        data$percentage, "%"
+      ),
+      ""
+    ))
+  create_bar_plot(
+    data = data,
+    x_column = "year",
+    y_column = "deaths",
+    orientation = "v",
+    x_axis_title = "Calendar year",
+    y_axis_title = "Count of deaths",
+    group_column = "death_type"
+  )
 })
-
 
 ### Tables below graphs ----
 # Year, area_type, area_name, count of all deaths, count of probable suicides
