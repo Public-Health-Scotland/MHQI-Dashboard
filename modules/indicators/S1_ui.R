@@ -2,7 +2,7 @@ tabItem(tabName = "S1_tab",
         fluidPage(
           
           h1("S1 - Suicide rate per 100,000 population"),
-          h3("Last updated: March 2026"),
+          h3("Last updated: January 2027"),
           
           hr(),   # page break
           
@@ -18,7 +18,7 @@ tabItem(tabName = "S1_tab",
                      box(width = NULL,
                          p("Below is a graph showing the changes over time in the crude ",
                            "rate of death by probable suicide per 100,000 population ",
-                           "(Scottish residents aged 5+ only).",
+                           "(Scottish residents, excluding under-10s and certain under-15s).",
                            br(),
                            "This data is only shown for NHS Scotland overall.")))
           ),
@@ -126,7 +126,8 @@ tabItem(tabName = "S1_tab",
                     href = "#shiny-tab-glossary", 
                     "data-toggle" = "tab"),
                   " are taken from the biennial ScotSID (Scottish Suicide Information Database)
-                  report published by Public Health Scotland. These rates exclude non-Scottish residents and individuals aged under 5.
+                  report published by Public Health Scotland. These rates exclude non-Scottish residents and individuals aged under 10, 
+                  and individuals aged under 15 only for deaths due to intentional self-harm.
                   Further information 
                   is available from the ", 
                   a(href = "https://publichealthscotland.scot/publications/scottish-suicide-information-database/#",

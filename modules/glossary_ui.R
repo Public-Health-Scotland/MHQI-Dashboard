@@ -243,13 +243,20 @@ tabItem(tabName = "glossary",
                 p("The National Records of Scotland (NRS) define probable suicides as deaths 
                 resulting from intentional self-harm (codes X60–X84, Y87.0 of the International 
                 Classification of Diseases, Tenth Revision (ICD-10)) and events of undetermined intent
-                (ICD-10 codes Y10–Y34, Y87.2). 
-                'Events of undetermined intent' are cases where it is not clear whether the death was 
+                (ICD-10 codes Y10–Y34, Y87.2).", 
+                
+                p("'Events of undetermined intent' are cases where it is not clear whether the death was 
                 the result of intentional self-harm, an accident or an assault. It is thought that most of 
                 these deaths are likely to be suicides, and NRS therefore combine these with the 
                 'intentional self-harm' deaths to produce their statistics. As some 'undetermined intent'
-                  deaths may not have been suicides, inclusion of these cases may overestimate the number of
-                  'true' (but unknowable) suicide deaths."),
+                deaths may not have been suicides, inclusion of these cases may overestimate the number of
+                'true' (but unknowable) suicide deaths."),
+                  
+                p("Deaths due to intentional self-harm and sequelae of intentional self-harm are included 
+                in the statistics only where the deceased was aged 10 and over. Deaths due to events 
+                of undetermined intent and sequelae of events of undetermined intent are included in 
+                the statistics only where the deceased was aged 15 and over, as the assumption that 
+                these events were due to intentional self-harm is not appropriate for younger children."),
                 
                 hr(),
                 
@@ -327,5 +334,5 @@ tabItem(tabName = "glossary",
                 
             ) # end of mainPanel
         ) # end of fluidPage
-) # end of tabItem
+)) # end of tabItem
 
