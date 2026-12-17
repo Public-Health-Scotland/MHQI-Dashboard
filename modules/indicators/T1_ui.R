@@ -5,7 +5,7 @@ tabItem(tabName = "T1_tab",
           h1(paste0(
             "T1 - Percentage (%) of people starting psychological therapy based treatment
             within 18 weeks of referral")),
-          h3("Last Updated: October 2026"),
+          h3("Last Updated: January 2027"),
           
           hr(),       # page break
           
@@ -85,13 +85,13 @@ tabItem(tabName = "T1_tab",
                 h2("Data source information and notes:"),
                 p("Please note NHS 24 and NHS Golden Jubilee are included in the NHS Scotland total. 
                   NHS Golden Jubilee has only been included in the national total since April 2025. NHS 24
-                  January to March 2026 is not currently available. As a result, NHS Scotland totals from 
+                  January to June 2026 is not currently available. As a result, NHS Scotland totals from 
                   April 2025 onwards are not directly comparable with earlier periods."),
                 p("Further information can be found in the ",
                   a(href="https://publichealthscotland.scot/publications/psychological-therapies-waiting-times/",
                     target = "_blank",
                     "Psychological Therapies Waiting Times publication.")),
-                p("Next update: January 2027")
+                p("Next update: April 2027")
             )
           ),
 
