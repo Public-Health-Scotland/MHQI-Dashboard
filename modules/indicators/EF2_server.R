@@ -42,19 +42,6 @@ output$EF2_trendPlot <- renderPlotly({
     tooltip_suffix = c("", "", "%"))
 })
 
-# output$EF2_trendPlot <- renderPlotly({
-#   create_trend_plot(
-#     data = EF2_trendPlot_data(),
-#     x_column = "year_months",
-#     y_column = "x28_days_readmission_rate_percentage_quarter",
-#     group_column = "Board",
-#     x_axis_title = "Quarter",
-#     y_axis_title = "Percentage of Readmissions",
-#     group_title = "Health Board",
-#     tooltip_value_title = "Percentage of readmissions",
-#     tooltip_suffix = "%")
-# })
-
 
 ## Table below graph 1 ----
 output$EF2_1_table <- renderDataTable({
@@ -150,15 +137,14 @@ output$EF2_plot2 <- renderPlotly({
     data = EF2_plot2_data(),
     x_column = "graph_value",
     y_column = "Board",
+    orientation = "h",
     x_axis_title = "Percentage of Readmissions",
     y_axis_title = "",
-    
     tooltip_columns = c(
       "Quarter" = "year_months",
       "Health board" = "Board",
       "Percentage of readmissions" = "graph_value"
     ),
-    
     tooltip_suffix = c("", "", "%")
   )
 })

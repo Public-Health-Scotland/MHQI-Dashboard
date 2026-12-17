@@ -170,9 +170,9 @@ output$E1_plot2 <- renderPlotly({
     data = E1_plot2_Data(),
     x_column = "rate_per_1000_population",
     y_column = "area_name",
+    orientation = "h",
     x_axis_title = "Number of Days per 1,000 Population",
     y_axis_title = "",
-    
     tooltip_columns = c(
       "Financial Year" = "fyear",
       "Health board of treatment" = "area_name",
