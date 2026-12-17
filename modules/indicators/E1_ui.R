@@ -1,5 +1,4 @@
 # Beginning of E1 tab ----
-
 tabItem(tabName = "E1_tab",
         fluidPage(
           tags$head( 
@@ -18,7 +17,7 @@ tabItem(tabName = "E1_tab",
           h1("E1 - Delayed Discharges: Number of days people spend in hospital 
              within mental health specialties when they are clinically ready to be 
              discharged (per 1,000 population)"),
-          h3("Last Updated: July 2026"),
+          h3("Last Updated: January 2027"),
           
           
           hr(),     # page break 
@@ -84,7 +83,6 @@ tabItem(tabName = "E1_tab",
           
           
     # Graph 2 ----
-    
     ## Page separator ----
     h2("E1 - Section 2: Single Year Comparison"),
      
@@ -165,8 +163,7 @@ tabItem(tabName = "E1_tab",
                            # href="https://www.nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/population/population-estimates/mid-year-population-estimates/population-estimates-time-series-data",
                            href = "https://www.nrscotland.gov.uk/publications/population-estimates-time-series-data/",
                             target = "_blank"), 
-                          " website. For this publication,  the population estimates for 
-                          financial year 2025/26 have not been released yet and so they are copied from 2024/25."), 
+                          " website."), 
                         p("Figures prior to July 2016 are not comparable with the 
                           figures from July 2016 onwards due to revised data 
                           definitions and national data requirements which were 
@@ -179,9 +176,9 @@ tabItem(tabName = "E1_tab",
                         p("Any further data quality issues or inconsistencies are 
                         covered in the ", 
                           a("delayed discharges in NHS Scotland annual publication.",
-                            href="https://publichealthscotland.scot/publications/delayed-discharges-in-nhsscotland-annual/delayed-discharges-in-nhsscotland-annual-annual-summary-of-occupied-bed-days-and-census-figures-data-to-march-2025/",
+                            href="https://publichealthscotland.scot/publications/delayed-discharges-in-nhs-scotland-annual/delayed-discharges-in-nhs-scotland-annual-revised-summary-of-occupied-bed-days-and-census-figures-data-to-march-2026/",
                             target = "_blank")),
-                        p("Next update: January 2027")
+                        p("Next update: July 2027")
                         )
              
           )),
