@@ -7,10 +7,13 @@
 # EF4 Trends Plot ----
 ## Health Board selector ----
 output$EF4_trendPlot_hbName_output <- renderUI({
-    create_hb_picker(
-    input_id = "EF4_trendPlot_hbName",
-    choices = EF4_data$hb_name,
-    selected = "NHS Scotland")
+  shinyWidgets::pickerInput(
+    "EF4_trendPlot_hbName",
+    label = "Select NHS Health Board:",
+    choices = sort_hb_names(unique(EF4_data$hb_name)),
+    selected = "NHS Scotland",
+    multiple = FALSE
+  )
 })
 
 ## Measure selector ----
@@ -19,8 +22,12 @@ output$EF4_trendPlot_measure_output <- renderUI({
     "EF4_trendPlot_measure",
     label = "Select measure(s):",
     choices = EF4_trend_measures,
-    selected = "Mental Health Expenditure",
-    multiple = TRUE)
+    selected = c(
+      "Mental Health Expenditure",
+      "CAMHS Expenditure"
+    ),
+    multiple = TRUE
+  )
 })
 
 ## Graph title ----
