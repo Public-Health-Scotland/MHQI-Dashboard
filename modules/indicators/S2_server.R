@@ -183,6 +183,7 @@ output$S2_plot2 <- renderPlotly({
     data = S2_plot2_data(),
     x_column = "graph_value",
     y_column = "nhs_health_board",
+    orientation = "h",
     x_axis_title = "Percentage of patients followed up",
     y_axis_title = "",
     tooltip_columns = c(

@@ -200,7 +200,6 @@ output$EF5_measurePlot <- renderPlotly({
     "<br>", data$measure, ": ",
     scales::comma(data$appointments)
   )
-  
   create_bar_plot(
     data = data,
     x_column = "year_months",

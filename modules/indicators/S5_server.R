@@ -150,6 +150,7 @@ output$S5_plot2 <- renderPlotly({
     data = S5_plot2_data(),
     x_column = "graph_value",
     y_column = "nhs_health_board",
+    orientation = "h",
     x_axis_title = "Incidents per 1,000 occupied psychiatric bed days",
     y_axis_title = "",
     

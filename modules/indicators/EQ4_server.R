@@ -7,14 +7,36 @@
 # Graph 1 - Scotland figures plot ----
 output$EQ4_plot1 <- renderPlotly({
   EQ4_scot <- EQ4_data %>%
-    filter(board == "NHS Scotland")
-  create_grouped_bar_plot(
+    filter(board == "NHS Scotland") %>%
+    tidyr::pivot_longer(
+      cols = c(total_non_camhs, total_u18),
+      names_to = "measure",
+      values_to = "admissions"
+    ) %>%
+    mutate(
+      measure = factor(
+        measure,
+        levels = c("total_non_camhs", "total_u18"),
+        labels = c(
+          "Admissions outwith CAMHS",
+          "Total admissions"
+        )
+      )
+    )
+  # Create tooltip
+  EQ4_scot$tooltip <- paste0(
+    "Quarter: ", EQ4_scot$quarter_end,
+    "<br>", EQ4_scot$measure, ": ",
+    scales::comma(EQ4_scot$admissions)
+  )
+  create_bar_plot(
     data = EQ4_scot,
     x_column = "quarter_end",
-    y1_column = "total_non_camhs",
-    y2_column = "total_u18",
-    y1_name = "Admissions outwith CAMHS",
-    y2_name = "Total admissions"
+    y_column = "admissions",
+    orientation = "v",
+    x_axis_title = "Quarter",
+    y_axis_title = "Number of admissions",
+    group_column = "measure"
   )
   
 })
