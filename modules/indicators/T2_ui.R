@@ -4,7 +4,7 @@ tabItem(tabName = "T2_tab",
           h1(paste0(
             "T2 - Percentage (%) of children and young people starting treatment
             within 18 weeks of referral in Child and Adolescent Mental Health Services (CAMHS)")),
-          h3("Last Updated: October 2026"),
+          h3("Last Updated: January 2027"),
           
           hr(),       # page break
           
@@ -83,6 +83,9 @@ tabItem(tabName = "T2_tab",
           fluidRow(
             box(width = 9,
                 h2("Data source information and notes:"),
+                p("NHS Orkney were unable to submit CAMHS data for June 2026. As a result, the Scotland
+                total for April–June 2026 is likely to be an undercount and should be interpreted with 
+                caution when comparing with other quarters in the trend chart."),
                 p("Further information can be found in the ",
                   a(href="https://publichealthscotland.scot/publications/child-and-adolescent-mental-health-services-camhs-waiting-times/",
                     target = "_blank",
@@ -91,7 +94,7 @@ tabItem(tabName = "T2_tab",
                   a(href = "https://www.opendata.nhs.scot/dataset/child-and-adolescent-mental-health-waiting-times", 
                     target = "_blank",
                     "NHS Board level open data.")), 
-                p("Next update: January 2027")
+                p("Next update: April 2027")
                 )
             ),
         
