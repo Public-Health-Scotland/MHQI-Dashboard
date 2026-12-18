@@ -6,13 +6,19 @@
 ## - % measure is included in the data table under graph
 
 ### [ EF5 Graph 1 - Health Board Trends ] ----
-
 ## Health Board selector ---- (multiple)
+output$EF5_trendPlot_hbName_output <- renderUI({
+  create_hb_picker(
+    input_id = "EF5_trendPlot_hbName",
+    choices = EF5_data$hb_name,
+    selected = "NHS Ayrshire & Arran")
+})
+
 output$EF5_trendPlot_hbName_output <- renderUI({
    shinyWidgets::pickerInput(
       "EF5_trendPlot_hbName",
       label = "Select NHS health board(s) (Maximum 4):",
-      choices = EF5_hb_names,
+      choices = sort_hb_names(unique(EF5_data$hb_name)),
       multiple = TRUE,
       options = list("max-options" = 4,
                      `selected-text-format` = "count > 1"),
@@ -46,104 +52,37 @@ EF5_trendPlot_data <- reactive({
              & measure %in% input$EF5_trendPlot_measure)
 })
 
-### Create the EF5 line chart ----
 
-output$EF5_trendPlot <- renderPlotly({ 
-   
-     plot_ly(data = EF5_trendPlot_data(),
-             
-       x = ~year_months, y = ~value, color = ~hb_name,
-       
-       # Tooltip text
-       text = paste0("Health board: ",
-                     EF5_trendPlot_data()$hb_name,
-                     "<br>",
-                     "Quarter: ",
-                     EF5_trendPlot_data()$year_months,
-                     "<br>",
-                     EF5_trendPlot_data()$measure,": ", prettyNum(EF5_trendPlot_data()$value, big.mark = ",")),
-       hoverinfo = "text",
-       
-       # Line aesthetics=
-       type = 'scatter', mode = 'lines+markers',
-       line = list(width = 3),
-                   # Setting line colours - does not work
-       colors = c("#3F3685", "#9B4393", "#0078D4", "#1E7F84"),
-       linetype = ~hb_name,
-       linetypes = c("solid", "dot", "solid", "dot"),
-       symbol = ~hb_name, 
-       symbols = c("circle", "square", "triangle-up", "triangle-down"),
-       marker = list(size = 12),
-       # Size of graph
-       # width = 1000, 
-       height = 600,
-       # Legend info
-       name = ~str_wrap(hb_name, 15)) %>%
-       
-       layout(
-         # y-axis attributes
-         yaxis = list(
-                exponentformat = "none",
-                separatethousands = TRUE,
-                range = c(0, max(EF5_trendPlot_data()$value, na.rm = TRUE) * 110 / 100), 
-                
-                # Wrap the y axis title in spaces so it doesn't cover the...
-                # tick labels.
-                title = paste0(c(rep("&nbsp;", 20),
-                                      print(c(input$EF5_trendPlot_measure)), 
-                                 rep("&nbsp;", 20),
-                                 rep("\n&nbsp;", 3)),
-                               collapse = ""),
-                showline = TRUE, 
-                ticks = "outside"),
-              
-              # Create diagonal x-axis ticks
-              xaxis = list(tickangle = -45, 
-                           title = paste0(c(rep("&nbsp;", 20),
-                                            "<br>",
-                                            "<br>",
-                                            "Quarter",
-                                            rep("&nbsp;", 20),
-                                            rep("\n&nbsp;", 3)),
-                                          collapse = ""),
-                           # For range - we have 12 quarters up to Dec 2024 - this will 
-                           # need to be updated when new quarters are added to the code. 
-                           # Edit will be to add 1 to the second figure with each new 
-                           # quarter (i.e. it will be (-0.5, 12.5) for July 2025 update)
-                           # Starting at -0.5 and ending at 11.5 gives much nicer 
-                           # spacing on the axis than "0, 12"
-                           range = list(-0.5, 17.5), 
-                           showline = TRUE, 
-                           ticks = "outside"),
-              
-              # Set the graph margins.
-              margin = list(l = 90, r = 60, b = 170, t = 90),
-              
-              # Set the font sizes.
-              font = list(size = 13),
-              
-              # Add a legend so that the user knows which colour, line type...
-              # and symbol corresponds to which location of treatment.
-              # Make the legend background and legend border white.              
-              showlegend = TRUE,
-              legend = list(x = 1, 
-                            y = 0.8, 
-                            bgcolor = 'rgba(255, 255, 255, 0)', 
-                            bordercolor = 'rgba(255, 255, 255, 0)')) %>%
-       
-       # Remove any buttons we don't need from the modebar.
-       config(displayModeBar = TRUE,
-              modeBarButtonsToRemove = list('select2d', 'lasso2d', 
-                                            # 'zoomIn2d', 'zoomOut2d', 'autoScale2d', 
-                                            'toggleSpikelines', 
-                                            'hoverCompareCartesian', 
-                                            'hoverClosestCartesian'), 
-              displaylogo = F, editable = F)
-     
-   })
+### Create the EF5 line chart ----
+output$EF5_trendPlot <- renderPlotly({
+  create_trend_plot(
+    data = EF5_trendPlot_data(),
+    x_column = "year_months",
+    y_column = "value",
+    group_column = "hb_name",
+    x_axis_title = "Quarter",
+    y_axis_title = "Percentage of 'Did Not Attend' appointments",
+    tooltip_columns = c(
+      "Quarter" = "year_months",
+      "Health board" = "hb_name",
+      setNames("value", input$EF5_trendPlot_measure)
+    ),
+    tooltip_suffix = c("", 
+                       "",  
+                       # add comma if no of apps or total no of apps
+                       ifelse(
+      input$EF5_trendPlot_measure %in% c(
+        "Number of 'Did Not Attend' appointments",
+        "Total number of appointments"
+      ),
+      "comma",
+      ""
+    ))
+  )
+})
+
 
 ### Table below graph ----
-
 output$EF5_trendPlot_table <- renderDataTable({
    datatable(EF5_trendPlot_data()%>% 
                 # Add "NA" as a value to table on dashboard:
@@ -189,13 +128,12 @@ output$EF5_trendPlot_table_download <- downloadHandler(
 
 
 ### [ EF5 Graph 2 - Health Board Measures ] ----
-
 ## Health Board selector ---- (single)
 output$EF5_measurePlot_hbName_output <- renderUI({
   shinyWidgets::pickerInput(
     "EF5_measurePlot_hbName",
     label = "Select NHS Health Board:",
-    choices = EF5_hb_names,
+    choices = sort_hb_names(unique(EF5_data$hb_name)),
     # No Scotland data on this one
     selected = "NHS Ayrshire & Arran")
 })
@@ -207,6 +145,7 @@ output$EF5_measurePlot_selected_hb <- renderUI({
          "for mental health based community appointments, by quarter, in ",
          input$EF5_measurePlot_hbName)
 })
+
 
 ## Graph measure Data Reactive ----
 # to create graph data based on HB selection
@@ -225,99 +164,62 @@ EF5_measurePlot_data <- reactive({
 })
 
 
-## Create the EF5 bar chart ----
-# This code creates a plot of the number of appointment measures and will let 
-# the user choose which Health Baords to display.
-# The table below the graph will have the percentage figure as well for reference
-
+# ## Create the EF5 bar chart ----
 output$EF5_measurePlot <- renderPlotly({
-   
-   # Assigning to an object so can add "NA" annotations after: 
-   EF5_plotly_graph2 <- plot_ly(data = EF5_measurePlot_data(),
-          
-          x = ~year_months, y = ~graph_value_DNA, 
-          name = str_wrap("Number of 'Did Not Attend' appointments", 26),
-          ## Tooltip text
-          text = paste0("Health board: ",
-                        EF5_measurePlot_data()$hb_name,
-                        "<br>",
-                        "Quarter: ",
-                        EF5_measurePlot_data()$year_months,
-                        "<br>",
-                        "Number of 'Did Not Attend' appointments: ", prettyNum(EF5_measurePlot_data()$graph_value_label_DNA, big.mark = ",")), 
-          hoverinfo = "text",
-          
-          ## Bar aesthetics
-          type = 'bar', 
-          marker = list(color = "#3393DD",
-                        size = 12),
-          textposition = "none", # remove small text on each bar
-          height = 600) %>% # Size of graph
-    
-    # Add the Total appointments trace
-    add_trace(y = ~graph_value_appointments, name = "Total number of appointments", 
-              marker = list(color = "#B3D7F2"),
-              text = paste0("Health board: ",
-                            EF5_measurePlot_data()$hb_name,
-                            "<br>",
-                            "Calendar quarter: ",
-                            EF5_measurePlot_data()$year_months,
-                            "<br>",
-                            "Total number of appointments: ", prettyNum(EF5_measurePlot_data()$graph_value_label_appointments, big.mark = ","))) %>% 
-    
-    layout(
-      barmode = 'group', # Set the type of bar chart
-      font = list(size = 13), # Set the font sizes.
-      yaxis = list(
-        # Wrap the y axis title in spaces so it doesn't cover the tick labels.
-        title = paste0(c(rep("&nbsp;", 20),
-                         "Number of Appointments", 
-                         rep("&nbsp;", 20),
-                         rep("\n&nbsp;", 3)),
-                       collapse = ""),
-        exponentformat = "none",
-        
-        showline = TRUE, 
-        ticks = "outside",
-        tickformat=","  # Adds commas for thousands
+  
+  data <- EF5_measurePlot_data() %>%
+    tidyr::pivot_longer(
+      cols = c(graph_value_DNA, graph_value_appointments),
+      names_to = "measure",
+      values_to = "appointments"
+    ) %>%
+    mutate(
+      measure = factor(
+        measure,
+        levels = c(
+          "graph_value_DNA",
+          "graph_value_appointments"
+        ),
+        labels = c(
+          "Number of 'Did Not Attend' appointments",
+          "Total number of appointments"
+        )
+      )
+    )
+  
+  # Add tooltip options using function
+  data$tooltip <- paste0(
+    create_tooltips(
+      data,
+      tooltip_columns = c(
+        "Health board" = "hb_name",
+        "Quarter" = "year_months"
       ),
-      
-      # Create diagonal x-axis ticks
-      xaxis = list(tickangle = -45, 
-                   title = paste0(c(rep("&nbsp;", 20),
-                                    "<br>",
-                                    "<br>",
-                                    "Quarter", 
-                                    rep("&nbsp;", 20),
-                                    rep("\n&nbsp;", 3)),
-                                  collapse = ""),
-                   showline = TRUE, 
-                   ticks = "outside"),
-      # Legend parameters
-      # legend = list(orientation = "h",   # show entries horizontally
-      #               xanchor = "center",  # use center of legend as anchor
-      #               x = 0.5),             # put legend in center of x-axis
-      # Set the graph margins.
-      margin = list(l = 90, r = 90, b = 170, t = 90)) %>%
-    
-    # Remove any buttons we don't need from the modebar.
-    config(displayModeBar = TRUE,
-           modeBarButtonsToRemove = list('select2d', 'lasso2d', 
-                                         # 'zoomIn2d', 'zoomOut2d', 'autoScale2d', 
-                                         'toggleSpikelines', 
-                                         'hoverCompareCartesian', 
-                                         'hoverClosestCartesian'), 
-           displaylogo = F, editable = F)
-   
-   # Run plotly graph with added NA annotations:
-   EF5_plotly_graph2
-   
+      tooltip_suffix = c("", "")
+    ),
+    "<br>", data$measure, ": ",
+    scales::comma(data$appointments)
+  )
+  create_bar_plot(
+    data = data,
+    x_column = "year_months",
+    y_column = "appointments",
+    orientation = "v",
+    x_axis_title = "Quarter",
+    y_axis_title = "Number of Appointments",
+    group_column = "measure"
+  )  %>%
+    plotly::layout(
+      barmode = "group",
+      xaxis = list(
+        title = "Quarter",
+        tickangle = -45,
+        automargin = TRUE
+      ))
 })
 
 
 ### Table below EF5 HB measure graph ----
-
-
 # Table data output
 output$EF5_measurePlot_table <- renderDataTable({
   datatable(EF5_measurePlot_data()%>% 
